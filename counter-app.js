@@ -32,13 +32,14 @@ export class CounterApp extends DDDSuper(I18NMixin(LitElement)) {
         new URL("./locales/counter-app.ar.json", import.meta.url).href +
         "/../",
     });
+    this.count = 0;
   }
-
   // Lit reactive properties
   static get properties() {
     return {
       ...super.properties,
       title: { type: String },
+      count: { type: Number, reflect: true },
     };
   }
 
@@ -49,10 +50,18 @@ export class CounterApp extends DDDSuper(I18NMixin(LitElement)) {
       :host {
         display: block;
         color: var(--ddd-theme-primary);
-        background-color: var(--ddd-theme-default-nittanyNavy
-);
+        background-color: var(--ddd-theme-default-nittanyNavy);
         font-family: var(--ddd-font-navigation);
       }
+        
+      // Change color at 18 and font size at 21
+      :host([count="18"]) h3{
+        color: var(--ddd-theme-default-keystoneYellow);
+      }
+      :host([count="21"]) h3{
+        font-size: var(--counter-app-label-font-size, var(--ddd-font-size-l));
+      }
+
       .wrapper {
         margin: var(--ddd-spacing-2);
         padding: var(--ddd-spacing-4);
@@ -67,10 +76,23 @@ export class CounterApp extends DDDSuper(I18NMixin(LitElement)) {
   render() {
     return html`
 <div class="wrapper">
-  <h3><span>${this.t.title}:</span> ${this.title}</h3>
+  <h3>${this.count}</h3>
+  <button @click="${() => this.decrement()}">-</button>
+  <button @click="${() => this.increment()}">+</button>
+
   <slot></slot>
 </div>`;
   }
+
+  decrement() {
+    this.count--;
+  }
+  increment() {
+    this.count++;
+  }
+
+  minimum = -10;
+  maximum = 30;
 
   /**
    * haxProperties integration via file reference
