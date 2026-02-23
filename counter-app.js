@@ -54,7 +54,7 @@ export class CounterApp extends DDDSuper(I18NMixin(LitElement)) {
         font-family: var(--ddd-font-navigation);
       }
         
-      // Change color at 18 and font size at 21
+      /* Change color at 18 and font size at 21 */
       :host([count="18"]) h3{
         color: var(--ddd-theme-default-keystoneYellow);
       }
@@ -75,13 +75,23 @@ export class CounterApp extends DDDSuper(I18NMixin(LitElement)) {
   // Lit render the HTML
   render() {
     return html`
+      <confetti-container id="confetti">
+
 <div class="wrapper">
   <h3>${this.count}</h3>
-  <button @click="${() => this.decrement()}">-</button>
-  <button @click="${() => this.increment()}">+</button>
+  <p class="range">
+  Min: ${this.minimum} | Max: ${this.maximum}
+</p>
+
+  <button @click=${this.decrement} ?disabled=${this.atMin}>-</button>
+  <button @click=${this.increment} ?disabled=${this.atMax}>+</button>
+
 
   <slot></slot>
-</div>`;
+  
+  </div>
+  </confetti-container>
+  `;
   }
 
   decrement() {
@@ -90,9 +100,41 @@ export class CounterApp extends DDDSuper(I18NMixin(LitElement)) {
   increment() {
     this.count++;
   }
+  
+  updated(changedProperties) {
+  if (super.updated) {
+    super.updated(changedProperties);
+  }
+
+  // only react when count changes
+  if (changedProperties.has("count")) {
+    const oldVal = changedProperties.get("count");
+
+    // fire when we *hit* 21 (transition), not on every render
+    if (this.count === 21 && oldVal !== 21) {
+      this.makeItRain();
+    }
+  }
+}
+
+makeItRain() {
+  import("@haxtheweb/multiple-choice/lib/confetti-container.js").then(() => {
+    setTimeout(() => {
+      const confetti = this.shadowRoot?.querySelector("#confetti");
+      if (confetti) confetti.setAttribute("popped", "");
+    }, 0);
+  });
+}
 
   minimum = -10;
   maximum = 30;
+
+  get atMin() {
+    return this.count <= this.minimum;
+  }
+  get atMax() {
+    return this.count >= this.maximum;
+  }
 
   /**
    * haxProperties integration via file reference
