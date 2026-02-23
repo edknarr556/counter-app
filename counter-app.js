@@ -72,13 +72,19 @@ export class CounterApp extends DDDSuper(I18NMixin(LitElement)) {
     `];
   }
 
-  // Lit render the HTML
+  // Lit render the HTML 
+
+  /* shows the range of the counter */
   render() {
     return html`
+      
+      
       <confetti-container id="confetti">
-
 <div class="wrapper">
   <h3>${this.count}</h3>
+  
+ 
+
   <p class="range">
   Min: ${this.minimum} | Max: ${this.maximum}
 </p>
